@@ -1,46 +1,96 @@
 # Light-i3-dotfiles
 
-A lightweight and minimalistic desktop environment built around the **i3 window manager**.
-This i3wm setup was made on Linux Mint 22.2 Zara XFCE. **Note:** This setup is still work in progress, It is meant to be as lightweight as possible while still looking aesthetically pleasing.
+i3 desktop config. Forked from [Miraakz9/Light-i3-dotfiles](https://github.com/Miraakz9/Light-i3-dotfiles)
+and reworked: vim-correct navigation, generated cheat sheet, PipeWire volume,
+logind brightness, multi-distro bootstrap.
 
-![Light i3 Desktop](wallpapers/2026-08-28_17-36.png)
-
-## Features
-
--  i3 window manager
--  Polybar
--  Rofi application launcher
--  Picom compositor
--  i3lock (optional)
--  Alacritty terminal
--  Dunst notifications
--  Redshift night mode
--  Game mode
--  Wallpaper collection
--  Fastfetch configuration
--  Volume and media controls
--  Brightness controls
--  Screenshot utilities
--  Lightweight and keyboard-driven workflow
-
-## Installation
-
-Clone the repository:
+## Fresh machine
 
 ```bash
-git clone https://github.com/Miraakz9/Light-i3-dotfiles.git
-cd Light-i3-dotfiles
+sudo apt install -y git stow        # or: pacman -S git stow / dnf install git stow
+git clone git@github.com:kolevv/Light-i3-dotfiles.git ~/Light-i3-dotfiles
+cd ~/Light-i3-dotfiles
+./scripts/bootstrap.sh
 ```
-## Auto install everything for fresh i3wm installation
 
-Auto installer for fresh i3wm installation is untested.
+Then log into an i3 session and set a wallpaper with `nitrogen`.
 
-```bash
-chmod +x install.sh
-./install.sh
+`bootstrap.sh` detects apt/pacman/dnf, installs from the manifest, handles the
+two things a package list can't express (below), and symlinks the configs.
+
+| flag | |
+|---|---|
+| *(none)* | packages + symlinks |
+| `--no-deploy` | packages only |
+| `--deploy-only` | symlinks only |
+
+## How it works
+
+Each top-level directory is a [GNU Stow](https://www.gnu.org/software/stow/)
+package whose contents mirror `$HOME`:
+
 ```
-The installer will install the required dependencies and deploy the main configuration files.
+i3/.config/i3/config     ->  ~/.config/i3/config
+bin/.local/bin/cpu-temp  ->  ~/.local/bin/cpu-temp
+```
 
-Note: This install script is designed for Linux Mint / Ubuntu-based systems, please manually move the Polybar scripts to their respective locations as shown in the Polybar config. Mod+D to view keybinds.
+`stow -t ~ i3` points `~/.config/i3` at this repo's `i3/.config/i3`. Configs are
+edited in place through the symlink, so `git status` shows your changes with
+nothing to copy back.
 
-**Use [Gogh](https://gogh-co.github.io/Gogh/) for terminal themes.**
+| package | |
+|---|---|
+| `i3` | wm config, `lock.sh` |
+| `polybar` | bar, multi-monitor `launch.sh` |
+| `rofi` | launcher, powermenu, cheat sheet |
+| `picom` | `picom-safe.conf` (default), `picom.conf` (needs picom 12+) |
+| `alacritty` | terminal |
+| `fastfetch` | fetch config |
+| `bin` | `brightness-safe`, `cpu-temp`, `picom-toggle`, `redshift-toggle` |
+
+Add one: create `<name>/<path relative to $HOME>/`, add it to `STOW_PKGS` in
+`scripts/bootstrap.sh`, run `stow -t ~ <name>`. Remove one: `stow -t ~ -D <name>`.
+
+## Packages
+
+`packages/desktop.tsv` maps each package to its apt/pacman/dnf name plus why
+it's there. Curated by hand — `apt-mark showmanual` returns ~2000 entries on
+Mint and is worthless as a manifest.
+
+Two cases it can't express, both automated in `bootstrap.sh`:
+
+- **i3lock-color**, not `i3lock`. `lock.sh` uses `--clock`, `--ring-color` and
+  friends; distro `i3lock` lacks them, so it installs cleanly and then the lock
+  screen comes up blank. Built from source on Debian-likes, packaged on Arch.
+- **0xProto Nerd Font**, named by the i3, polybar, alacritty and rofi configs.
+  Packaged nowhere outside the Arch AUR, so it's fetched from the nerd-fonts
+  release.
+
+## Keybindings
+
+`Super+a`. Generated from the i3 config at runtime, so it can't go stale.
+Document a binding with a comment above it:
+
+```
+# @cheat Windows | Fullscreen on/off
+bindsym $mod+f fullscreen toggle
+```
+
+Description comes from the comment, key is read from the `bindsym`. A third `|`
+field overrides the key text. `@cheatx Group | Description | Keys` covers things
+that aren't i3 bindings at all — XKB layout switching, polybar clicks.
+
+Navigation is vim-correct: `h` left, `j` down, `k` up, `l` right — in focus,
+move and resize alike.
+
+## Notes
+
+- Volume uses `wpctl` with `-l 1.5`, capping boost at 150%. `pactl
+  set-sink-volume +10%` has no ceiling and walks into distortion.
+- Brightness goes through logind's `SetBrightness`: no root, no `video` group,
+  no re-login.
+- Sensors resolve by name, not hwmon number — those shift between boots.
+- `picom.conf` (animations, rounded corners) needs picom 12+. Distro picom 10.x
+  runs `picom-safe.conf`, which carries the same opacity rules in v10 syntax.
+
+Rofi themes from [adi1090x/rofi](https://github.com/adi1090x/rofi). MIT.

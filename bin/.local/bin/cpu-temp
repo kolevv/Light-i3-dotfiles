@@ -1,0 +1,35 @@
+#!/bin/sh
+# CPU package temperature for polybar, resolving the sensor BY NAME.
+#
+# polybar's internal/temperature needs a fixed hwmon-path or thermal-zone
+# NUMBER, but the kernel assigns those in device-registration order: they shift
+# between boots (coretemp moved hwmon7 -> hwmon6 on this laptop within a day)
+# and differ entirely between machines. Since these dotfiles are meant to run
+# on several devices, and AMD boxes expose k10temp rather than coretemp, look
+# the sensor up by name every time.
+
+WARN=80
+GLYPH=""
+
+for h in /sys/class/hwmon/hwmon*; do
+    [ -r "$h/name" ] || continue
+    case "$(cat "$h/name" 2>/dev/null)" in
+        coretemp|k10temp|zenpower) ;;    # Intel | AMD | AMD (3rd-party)
+        *) continue ;;
+    esac
+    for t in "$h"/temp*_input; do
+        [ -r "$t" ] || continue
+        case "$(cat "${t%_input}_label" 2>/dev/null)" in
+            "Package id 0"|Tctl|Tdie|"") ;;   # whole-package sensor, not a core
+            *) continue ;;
+        esac
+        c=$(awk '{printf "%d", $1/1000}' "$t")
+        if [ "$c" -ge "$WARN" ]; then
+            printf '%%{F#bf616a}%s %s°C%%{F-}\n' "$GLYPH" "$c"
+        else
+            printf '%%{F#88c0d0}%s %%{F-}%s°C\n' "$GLYPH" "$c"
+        fi
+        exit 0
+    done
+done
+echo ""   # no supported sensor: render nothing rather than a stale number

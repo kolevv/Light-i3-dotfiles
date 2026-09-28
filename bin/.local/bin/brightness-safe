@@ -1,0 +1,45 @@
+#!/bin/sh
+# Brightness control via logind's SetBrightness D-Bus method.
+#
+# Why not brightnessctl: /sys/class/backlight/*/brightness is root:video and
+# this user is NOT in the video group, so brightnessctl refuses to write
+# ("You should run this program with root privileges"). Joining that group
+# would need a full re-login. logind will do it for the *active* session with
+# no privileges at all. Reading via brightnessctl still works, which is all
+# polybar's label needs.
+#
+# Usage: brightness-safe up | down | set <percent>
+
+DEV=intel_backlight
+STEP=5     # percent per step
+MIN=5      # never let the screen go fully dark
+
+SYS=/sys/class/backlight/$DEV
+CUR=$(cat "$SYS/brightness" 2>/dev/null) || exit 1
+MAX=$(cat "$SYS/max_brightness" 2>/dev/null) || exit 1
+
+# $XDG_SESSION_ID is usually right, but stale "closing" sessions linger on this
+# box, so fall back to the user's designated display session.
+SESSION="${XDG_SESSION_ID:-}"
+if [ -z "$SESSION" ] || [ "$(loginctl show-session "$SESSION" -p Active --value 2>/dev/null)" != "yes" ]; then
+    SESSION=$(loginctl show-user "$(id -u)" -p Display --value 2>/dev/null)
+fi
+[ -n "$SESSION" ] || { echo "brightness-safe: no active logind session" >&2; exit 1; }
+
+step_raw=$(( MAX * STEP / 100 ))
+min_raw=$(( MAX * MIN / 100 ))
+
+case "$1" in
+    up)   NEW=$(( CUR + step_raw )) ;;
+    down) NEW=$(( CUR - step_raw )) ;;
+    set)  NEW=$(( MAX * ${2:-50} / 100 )) ;;
+    *)    echo "usage: $0 {up|down|set <percent>}" >&2; exit 2 ;;
+esac
+
+[ "$NEW" -gt "$MAX" ] && NEW=$MAX
+[ "$NEW" -lt "$min_raw" ] && NEW=$min_raw
+
+exec gdbus call --system --dest org.freedesktop.login1 \
+    --object-path "/org/freedesktop/login1/session/$SESSION" \
+    --method org.freedesktop.login1.Session.SetBrightness \
+    backlight "$DEV" "$NEW" >/dev/null

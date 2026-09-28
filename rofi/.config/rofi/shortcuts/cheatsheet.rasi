@@ -1,0 +1,92 @@
+/**
+ * Theme for the i3 cheat sheet ($mod+a).
+ *
+ * Deliberately imports the SAME palette file as the $mod+d launcher instead of
+ * hardcoding colours, so the two menus can never drift apart. Previously this
+ * menu fell through to config.rasi -> catppuccin.rasi (pure #000000), which is
+ * why it looked much darker than everything else.
+ *
+ * Switch colours/onedark.rasi in launchers/type-1/shared/colors.rasi and both
+ * this and the launcher follow automatically.
+ */
+
+@import "../launchers/type-1/shared/colors.rasi"
+
+* {
+    bg:     var(background);
+    bg-alt: var(background-alt);
+    fg:     var(foreground);
+    accent: var(selected);
+}
+
+window {
+    width:            1000px;
+    height:           90%;
+    border:           0px solid;
+    border-radius:    8px;
+    background-color: @bg;
+    cursor:           "default";
+}
+
+mainbox {
+    padding:          20px;
+    spacing:          12px;
+    background-color: transparent;
+    children:         [ "inputbar", "listview" ];
+}
+
+inputbar {
+    padding:          10px 14px;
+    spacing:          10px;
+    border-radius:    8px;
+    background-color: @bg-alt;
+    text-color:       @fg;
+    children:         [ "prompt", "entry" ];
+}
+
+prompt { background-color: inherit; text-color: @accent; }
+
+entry {
+    background-color:  inherit;
+    text-color:        inherit;
+    cursor:            text;
+    placeholder:       "type to filter";
+    placeholder-color: @accent;
+}
+
+listview {
+    columns:          1;
+    lines:            34;
+    spacing:          0px;
+    scrollbar:        true;
+    background-color: transparent;
+    text-color:       @fg;
+    cursor:           "default";
+}
+
+scrollbar {
+    handle-width:     4px;
+    handle-color:     @accent;
+    background-color: @bg-alt;
+    border-radius:    4px;
+    margin:           0px 0px 0px 10px;
+}
+
+element {
+    padding:          2px 10px;
+    border-radius:    6px;
+    background-color: transparent;
+    text-color:       @fg;
+    cursor:           "default";
+}
+
+element selected {
+    background-color: @bg-alt;
+    text-color:       @accent;
+}
+
+element-text {
+    background-color: transparent;
+    text-color:       inherit;
+    font:             "0xProto Nerd Font 11";
+}

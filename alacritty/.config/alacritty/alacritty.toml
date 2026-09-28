@@ -1,0 +1,49 @@
+[colors.primary]
+background = "#000000"
+foreground = "#FFFFFF"
+
+[colors.normal]
+black = "#000000"
+red = "#DC322F"
+green = "#56DB3A"
+yellow = "#FF8400"
+blue = "#0084D4"
+magenta = "#B729D9"
+cyan = "#CCCCFF"
+white = "#FFFFFF"
+
+[colors.bright]
+black = "#D6DBE5"
+red = "#DC322F"
+green = "#56DB3A"
+yellow = "#FF8400"
+blue = "#0084D4"
+magenta = "#B729D9"
+cyan = "#CCCCFF"
+white = "#FFFFFF"
+
+[font]
+size = 10.0
+
+[font.normal]
+family = "0xProto Nerd Font"
+style = "Regular"
+
+[font.bold]
+family = "0xProto Nerd Font"
+style = "Bold"
+
+[font.italic]
+family = "0xProto Nerd Font"
+style = "Italic"
+
+[font.bold_italic]
+family = "0xProto Nerd Font"
+style = "Bold Italic"
+
+# The repo forced /bin/bash with --rcfile ~/.config/rofi/.bashrc-alacritty,
+# a file that ships nowhere in the repo -- and alacritty does not expand $HOME
+# in args, so the path would have been literal. Your login shell is fish.
+[shell]
+program = "/usr/bin/fish"
+args = ["--login"]

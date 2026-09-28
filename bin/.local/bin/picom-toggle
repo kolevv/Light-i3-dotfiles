@@ -1,0 +1,38 @@
+#!/bin/sh
+# Toggle the compositor on/off. Matches polybar's icon (󰍹 on / 󰍺 off).
+#
+# Replaces upstream's inline polybar click-left command, which was broken twice:
+#   1. `pkill picom; picom ... &` raced: the new picom started before the old
+#      released the X composite overlay, exited with "Another composite manager
+#      is already running", and left you with NO compositor at all.
+#   2. Its recovery branch launched picom.conf, which needs picom 12+. On
+#      picom 10 that fails instantly, so a second click could never restore it.
+
+SAFE="$HOME/.config/picom/picom-safe.conf"
+FANCY="$HOME/.config/picom/picom.conf"
+
+if pgrep -x picom >/dev/null; then
+    pkill -x picom
+    # wait for the overlay to actually be released before returning
+    while pgrep -x picom >/dev/null; do sleep 0.1; done
+    notify-send -t 1500 "picom" "Compositor off"
+    exit 0
+fi
+
+# Use the animated config only if this picom can actually parse it.
+CONF="$SAFE"
+ver=$(picom --version 2>/dev/null | grep -oE '[0-9]+' | head -1)
+[ -n "$ver" ] && [ "$ver" -ge 12 ] && [ -f "$FANCY" ] && CONF="$FANCY"
+
+picom --config "$CONF" >/dev/null 2>&1 &
+sleep 1
+
+if pgrep -x picom >/dev/null; then
+    notify-send -t 1500 "picom" "Compositor on"
+else
+    # never leave the desktop with no compositor: polybar's background is
+    # semi-transparent (#800f111a) and turns opaque black without one
+    picom --config "$SAFE" >/dev/null 2>&1 &
+    sleep 1
+    notify-send -t 2000 "picom" "Compositor on (fell back to safe config)"
+fi

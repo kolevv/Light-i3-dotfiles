@@ -1,0 +1,43 @@
+# Curated package manifest for this i3 desktop.
+#
+# Columns:  logical-name <TAB> apt <TAB> pacman <TAB> dnf <TAB> why
+# "-" means the distro has no such package and it is handled specially in
+# scripts/bootstrap.sh (see the SPECIAL CASES section there).
+#
+# Deliberately curated, NOT generated: `apt-mark showmanual` returns ~2000
+# packages on Linux Mint because the installer marks its own defaults manual.
+#
+# name	apt	pacman	dnf	why
+i3	i3-wm	i3-wm	i3	window manager
+polybar	polybar	polybar	polybar	status bar
+rofi	rofi	rofi	rofi	launcher, powermenu, cheat sheet
+picom	picom	picom	picom	compositor: transparency + blur
+dunst	dunst	dunst	dunst	notifications
+alacritty	alacritty	alacritty	alacritty	terminal
+nitrogen	nitrogen	nitrogen	nitrogen	wallpaper
+xss-lock	xss-lock	xss-lock	xss-lock	runs the locker on idle/suspend
+i3lock-color	-	i3lock-color	-	lock screen. NOT plain i3lock -- see SPECIAL CASES
+polkit-agent	policykit-1-gnome	polkit-gnome	polkit-gnome	GUI password prompts for privileged actions
+nm-applet	network-manager-gnome	network-manager-applet	network-manager-applet	wifi tray icon
+playerctl	playerctl	playerctl	playerctl	polybar media module
+brightnessctl	brightnessctl	brightnessctl	brightnessctl	polybar brightness readout
+pipewire-utils	pipewire-bin	wireplumber	wireplumber	wpctl, used by the volume keybinds
+pulse-utils	pulseaudio-utils	libpulse	pulseaudio-utils	pactl, used by polybar's audio module
+pavucontrol	pavucontrol	pavucontrol	pavucontrol	right-click target on the volume module
+redshift	redshift	redshift	redshift	night colour temperature
+flameshot	flameshot	flameshot	flameshot	screenshots (Print / Shift+Print)
+imagemagick	imagemagick	imagemagick	ImageMagick	lock.sh blurs the wallpaper with `convert`
+xorg-utils	x11-utils	xorg-xdpyinfo	xorg-x11-utils	xdpyinfo, used by lock.sh
+libnotify	libnotify-bin	libnotify	libnotify	notify-send
+dex	dex	dex	dex	XDG autostart under i3
+btop	btop	btop	btop	Ctrl+Shift+Esc system monitor
+fonts-nerd	-	ttf-0xproto-nerd	-	0xProto Nerd Font -- see SPECIAL CASES
+xdotool	xdotool	xdotool	xdotool	scripting helper
+maim	maim	maim	maim	CLI screenshots
+feh	feh	feh	feh	image viewer
+ranger	ranger	ranger	ranger	vim-keyed terminal file manager
+powertop	powertop	powertop	powertop	laptop power analysis
+cava	cava	cava	cava	audio visualiser
+cmatrix	cmatrix	cmatrix	cmatrix	toy
+tty-clock	tty-clock	tty-clock	-	toy
+stow	stow	stow	stow	deploys this repo's configs

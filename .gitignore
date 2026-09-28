@@ -1,0 +1,6 @@
+# runtime state written by the helper scripts, not configuration
+.cache/
+*.bak
+*.bak-*
+*.pre-*
+*.orig
