@@ -90,6 +90,8 @@ move and resize alike.
 - Brightness goes through logind's `SetBrightness`: no root, no `video` group,
   no re-login.
 - Sensors resolve by name, not hwmon number — those shift between boots.
+- IBus needs `use-system-keyboard-layout true`, else it overwrites the `us,bg`
+  layout groups with its own engine's and Win+Space stops switching.
 - `picom.conf` (animations, rounded corners) needs picom 12+. Distro picom 10.x
   runs `picom-safe.conf`, which carries the same opacity rules in v10 syntax.
 

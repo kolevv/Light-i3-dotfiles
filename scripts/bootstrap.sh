@@ -96,8 +96,15 @@ if [[ "$PKGS" == 1 ]]; then
     # 3. Non-file state: hide the IBus "EN" tray indicator, which duplicates
     #    polybar's own keyboard-layout module.
     if command -v gsettings >/dev/null; then
+        # Hide the "EN" tray indicator; polybar already shows the layout.
         gsettings set org.freedesktop.ibus.panel show-icon-on-systray false 2>/dev/null \
             && ok "IBus tray icon hidden." || true
+        # Stop IBus stamping its engine's layout over the X one. With this
+        # false (the default), activating the engine collapses the configured
+        # "us,bg" groups back to plain "us", and Win+Space silently stops
+        # switching layouts because there is only one group left.
+        gsettings set org.freedesktop.ibus.general use-system-keyboard-layout true 2>/dev/null \
+            && ok "IBus set to respect the system keyboard layout." || true
     fi
 fi
 
