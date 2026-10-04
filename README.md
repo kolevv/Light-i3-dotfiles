@@ -47,6 +47,7 @@ nothing to copy back.
 | `alacritty` | terminal |
 | `fastfetch` | fetch config |
 | `bin` | `brightness-safe`, `cpu-temp`, `picom-toggle`, `redshift-toggle` |
+| `gtk` | dark GTK2/3/4 theme for app windows |
 
 Add one: create `<name>/<path relative to $HOME>/`, add it to `STOW_PKGS` in
 `scripts/bootstrap.sh`, run `stow -t ~ <name>`. Remove one: `stow -t ~ -D <name>`.
@@ -94,5 +95,18 @@ move and resize alike.
   layout groups with its own engine's and Win+Space stops switching.
 - `picom.conf` (animations, rounded corners) needs picom 12+. Distro picom 10.x
   runs `picom-safe.conf`, which carries the same opacity rules in v10 syntax.
+- GTK dark mode lives in the `gtk` package's `settings.ini` files, not in
+  `gsettings`. There is no XSETTINGS daemon in this session, so nothing
+  publishes the `gsettings` appearance keys to GTK apps — GTK3 instead reads
+  `/etc/gtk-3.0/settings.ini`, which Mint ships pointing at `Yaru`, a theme it
+  does not install, so GTK falls back to built-in Adwaita *light*. That is the
+  whole reason app windows were white. Change the theme in
+  `gtk/.config/gtk-{2,3,4}.0/`; a GUI theme switcher will appear to work and
+  change nothing. libadwaita apps are the exception — they ask
+  xdg-desktop-portal, which reads the `color-scheme` gsetting, so
+  `bootstrap.sh` sets that too.
+- Stowing `gtk` collides with the `~/.gtkrc-2.0` that Mint's control centre
+  writes. Move it aside (`mv ~/.gtkrc-2.0{,.bak}`) and re-run; the repo copy
+  keeps its wider-scrollbar tweak.
 
 Rofi themes from [adi1090x/rofi](https://github.com/adi1090x/rofi). MIT.

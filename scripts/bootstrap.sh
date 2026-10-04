@@ -11,7 +11,7 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MANIFEST="$REPO/packages/desktop.tsv"
-STOW_PKGS=(alacritty bin fastfetch i3 picom polybar rofi)
+STOW_PKGS=(alacritty bin fastfetch gtk i3 picom polybar rofi)
 
 info(){ printf '\033[0;34m[..]\033[0m %s\n' "$1"; }
 ok(){   printf '\033[0;32m[ok]\033[0m %s\n' "$1"; }
@@ -105,6 +105,17 @@ if [[ "$PKGS" == 1 ]]; then
         # switching layouts because there is only one group left.
         gsettings set org.freedesktop.ibus.general use-system-keyboard-layout true 2>/dev/null \
             && ok "IBus set to respect the system keyboard layout." || true
+
+        # 4. Dark mode for GTK4/libadwaita apps. The gtk/ stow package covers
+        #    GTK2 and GTK3 with plain config files, but libadwaita apps ignore
+        #    the theme name and ask xdg-desktop-portal whether dark is
+        #    preferred; the portal answers from this gsetting. The gtk-theme
+        #    and icon-theme keys are set to match only so a GUI theme switcher
+        #    does not later show a value that disagrees with settings.ini.
+        gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null \
+            && ok "Dark colour scheme set for libadwaita apps." || true
+        gsettings set org.gnome.desktop.interface gtk-theme 'Mint-Y-Dark-Aqua' 2>/dev/null || true
+        gsettings set org.gnome.desktop.interface icon-theme 'Mint-Y-Aqua' 2>/dev/null || true
     fi
 fi
 

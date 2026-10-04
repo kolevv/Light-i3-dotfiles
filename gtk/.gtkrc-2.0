@@ -1,0 +1,18 @@
+# GTK2 appearance. A third file, because GTK2 shares nothing with GTK3/4.
+#
+# Still needed: a handful of long-lived apps are GTK2 (older GIMP, Audacious,
+# some tray applets). Without this line they stay light even once GTK3 and GTK4
+# are dark.
+
+gtk-theme-name = "Mint-Y-Dark-Aqua"
+gtk-icon-theme-name = "Mint-Y-Aqua"
+gtk-cursor-theme-name = "Bibata-Modern-Classic"
+gtk-cursor-theme-size = 24
+gtk-font-name = "Segoe UI This 10"
+
+# Carried over from the file cinnamon-settings had generated here, so stowing
+# this package does not quietly lose the wider scrollbars.
+style "cs-scrollbar-style" {
+    GtkScrollbar::slider-width = 15
+}
+class "GtkScrollbar" style "cs-scrollbar-style"
