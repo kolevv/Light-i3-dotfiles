@@ -55,7 +55,7 @@ exec --no-startup-id dex --autostart --environment i3
 
 # Keyboard layouts: US + Bulgarian (traditional phonetic), toggled with Win+Space.
 # -option "" clears first so repeated reloads do not accumulate options.
-exec_always --no-startup-id setxkbmap -layout us,bg -variant ,phonetic -option "" -option grp:win_space_toggle
+exec_always --no-startup-id setxkbmap -layout us,bg -variant basic,phonetic -option "" -option grp:win_space_toggle
 
 # The combination of xss-lock, nm-applet and pactl is a popular choice, so
 # they are included here as an example. Modify as you see fit.
