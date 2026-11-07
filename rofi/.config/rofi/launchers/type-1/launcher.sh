@@ -17,4 +17,5 @@ theme='style-3'
 ## Run
 rofi \
     -show drun \
-    -theme ${dir}/${theme}.rasi
+    -theme ${dir}/${theme}.rasi \
+    && i3-msg -q fullscreen disable  # app picked (exit 0): drop fullscreen so it isn't hidden behind it
