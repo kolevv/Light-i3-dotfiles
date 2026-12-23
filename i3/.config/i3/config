@@ -322,5 +322,6 @@ client.background       #2e3440
 # @cheatx Terminal | Font bigger / smaller / reset to configured size | Ctrl + = / - / 0
 # @cheatx Appearance | Bar: click the monitor icon to switch compositor safe/animated | click polybar
 # @cheatx Appearance | Bar: click the sun icon for redshift (warm night colours) | click polybar
+# @cheatx System | Bar: click the speedometer icon for performance mode (right-click: power saver) | click polybar
 # @cheatx System | Bar: scroll on the brightness icon to change it | scroll polybar
 # @cheatx System | Bar: right-click the volume icon for full audio settings | right-click polybar
