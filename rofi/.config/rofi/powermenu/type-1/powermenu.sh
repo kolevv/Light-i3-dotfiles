@@ -13,25 +13,32 @@
 dir="$HOME/.config/rofi/powermenu/type-1"
 theme='style-1'
 
+# --dropdown: open under the polybar power icon instead of screen centre
+position=()
+if [[ $1 == '--dropdown' ]]; then
+	position=(-theme-str 'window {location: north east; anchor: north east; width: 250px; x-offset: -7px; y-offset: 35px;}')
+fi
+
 # CMDs
 uptime="`uptime -p | sed -e 's/up //g'`"
 host=`hostname`
 
 # Options
-shutdown=' Shutdown'
-reboot=' Reboot'
-lock=' Lock'
-suspend=' Suspend'
-logout=' Logout'
-yes=' Yes'
-no=' No'
+shutdown=' Shutdown'
+reboot=' Reboot'
+lock=' Lock'
+suspend=' Suspend'
+logout=' Logout'
+yes=' Yes'
+no=' No'
 
 # Rofi CMD
 rofi_cmd() {
 	rofi -dmenu \
 		-p "$host" \
 		-mesg "Uptime: $uptime" \
-		-theme ${dir}/${theme}.rasi
+		-theme ${dir}/${theme}.rasi \
+		"${position[@]}"
 }
 
 # Confirmation CMD
@@ -44,7 +51,8 @@ confirm_cmd() {
 		-dmenu \
 		-p 'Confirmation' \
 		-mesg 'Are you Sure?' \
-		-theme ${dir}/${theme}.rasi
+		-theme ${dir}/${theme}.rasi \
+		"${position[@]}"
 }
 
 # Ask for confirmation
